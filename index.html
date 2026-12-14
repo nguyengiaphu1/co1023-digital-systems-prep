@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light" data-wallpaper="aqua">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ôn Tập Hệ Thống Số (200+ Câu) — CO1023 Digital Systems | HCMUT</title>
+  <meta name="description" content="Hệ thống luyện thi cuối kỳ CO1023 Digital Systems (Hệ Thống Số) ĐH Bách Khoa TP.HCM (HCMUT) — 200 câu chia 8 dạng chuẩn đề 2024, bộ sinh bài tập tính toán vô hạn, từ điển 28 IC 74xx và giao diện ColorOS 17 Glassmorphism.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- ColorOS 17 Luminous Liquid-Crystal Wallpaper Layer (clearly visible through light-blur glass!) -->
+  <div class="wallpaper-stage" aria-hidden="true">
+    <div class="wp-mesh"></div>
+    <div class="wp-orb wp-orb-1"></div>
+    <div class="wp-orb wp-orb-2"></div>
+    <div class="wp-orb wp-orb-3"></div>
+    <div class="wp-orb wp-orb-4"></div>
+    <svg class="wp-ribbons" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="rib1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="var(--wp-rib-a)" stop-opacity="0.72"/>
+          <stop offset="50%" stop-color="var(--wp-rib-b)" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="var(--wp-rib-c)" stop-opacity="0.05"/>
+        </linearGradient>
+        <linearGradient id="rib2" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="var(--wp-rib-c)" stop-opacity="0.65"/>
+          <stop offset="60%" stop-color="var(--wp-rib-a)" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="var(--wp-rib-b)" stop-opacity="0.05"/>
+        </linearGradient>
+      </defs>
+      <path class="rib-path rib-a" d="M-120,680 C180,420 420,820 780,460 C1060,180 1280,360 1580,140 L1580,420 C1240,600 1020,380 740,680 C440,980 160,640 -120,880 Z" fill="url(#rib1)"/>
+      <path class="rib-path rib-b" d="M-80,180 C280,40 460,360 840,220 C1140,110 1320,380 1560,290 L1560,520 C1260,640 1080,310 780,440 C420,590 220,240 -80,380 Z" fill="url(#rib2)"/>
+      <circle class="wp-ring" cx="1180" cy="210" r="190" fill="none" stroke="var(--wp-ring-stroke)" stroke-width="2.2"/>
+      <circle class="wp-ring" cx="240" cy="720" r="240" fill="none" stroke="var(--wp-ring-stroke)" stroke-width="1.8"/>
+      <circle class="wp-ring" cx="760" cy="480" r="320" fill="none" stroke="var(--wp-ring-stroke)" stroke-width="1.2" stroke-dasharray="10 14"/>
+    </svg>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Glass Navigation Bar -->
+    <header class="glass-panel app-header" role="banner">
+      <div class="header-brand-wrap">
+        <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="Về trang luyện tập chính">
+          <span class="brand-badge">DS</span>
+          <span class="brand-text">
+            <span class="brand-title">Ôn Tập Hệ Thống Số (200 Câu)</span>
+            <span class="brand-sub">CO1023 · Digital Systems · ĐH Bách Khoa TP.HCM (HCMUT)</span>
+          </span>
+        </button>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Chế độ học tập">
+        <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="practice">
+          Luyện tập <span class="tab-count" id="tabPracticeCount">200</span>
+        </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="exam">
+          Thi thử (90p)
+        </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="generator">
+          Tính toán ∞
+        </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="browse">
+          Tra cứu
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="glass-btn btn-accent-soft" id="openGuideBtn" aria-label="Mở cẩm nang IC 74xx và 26 Bẫy">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+          <span id="guideBtnLabel">IC 74xx &amp; Bẫy</span>
+        </button>
+
+        <div class="appearance-wrap">
+          <button type="button" class="glass-btn" id="appearanceBtn" aria-expanded="false" aria-controls="appearancePopover" aria-label="Tùy chỉnh hình nền và độ mờ kính ColorOS 17">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <span class="hide-sm">Nền</span>
+          </button>
+          <div class="glass-popover" id="appearancePopover" hidden>
+            <div class="pop-title">ColorOS 17 Glassmorphism</div>
+            <div class="pop-section">
+              <div class="pop-label">Hình nền lộ sáng phía sau</div>
+              <div class="wp-grid">
+                <button type="button" class="wp-swatch active" data-wp="aqua">
+                  <span class="sw-dot sw-aqua"></span>Aqua Silk
+                </button>
+                <button type="button" class="wp-swatch" data-wp="emerald">
+                  <span class="sw-dot sw-emerald"></span>Emerald Prism
+                </button>
+                <button type="button" class="wp-swatch" data-wp="sunset">
+                  <span class="sw-dot sw-sunset"></span>Coral Horizon
+                </button>
+                <button type="button" class="wp-swatch" data-wp="ocean">
+                  <span class="sw-dot sw-ocean"></span>Glacier Depth
+                </button>
+              </div>
+            </div>
+            <div class="pop-section">
+              <div class="pop-label-row">
+                <span class="pop-label">Độ mờ kính (Blur)</span>
+                <span class="mono-val" id="blurValueLabel">8px</span>
+              </div>
+              <input type="range" id="blurSlider" min="4" max="16" step="1" value="8" aria-label="Điều chỉnh độ mờ kính">
+            </div>
+            <div class="pop-section pop-row-between">
+              <span class="pop-label">Chuyển động nền nhẹ</span>
+              <label class="switch-inline">
+                <input type="checkbox" id="motionToggle" checked>
+                <span>Bật</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="glass-btn" id="themeToggleBtn" aria-label="Chuyển đổi giao diện Sáng / Tối">
+          <svg class="ic" id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="themeToggleLabel">Nền tối</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main id="appMain" class="app-main">
+      <!-- ==================== VIEW 1: PRACTICE MODE ==================== -->
+      <section id="view-practice" class="mode-view active" aria-label="Chế độ luyện tập">
+        <!-- Live Stats & Progress Summary -->
+        <div class="glass-panel stats-card">
+          <div class="stats-top">
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span class="stat-label">Đã làm</span>
+                <span class="stat-val"><strong id="statAnswered">0</strong><span class="stat-sub" id="statTotal">/200</span></span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Trả lời đúng</span>
+                <span class="stat-val val-correct" id="statCorrect">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Trả lời sai</span>
+                <span class="stat-val val-wrong" id="statWrong">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Đánh dấu xem lại</span>
+                <span class="stat-val val-flag" id="statFlagged">0</span>
+              </div>
+            </div>
+            <div class="stats-actions">
+              <button type="button" class="glass-btn btn-danger-soft" id="resetProgressBtn">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Làm lại từ đầu
+              </button>
+              <button type="button" class="glass-btn" id="shuffleQuestionsBtn">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                Trộn thứ tự câu
+              </button>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span>Tiến độ hoàn thành bộ đề</span>
+              <span class="mono-val" id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressBarFill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="glass-panel filter-bar">
+          <div class="filter-group">
+            <label for="catFilter" class="filter-label">Dạng bài:</label>
+            <select id="catFilter" class="glass-select" aria-label="Lọc theo dạng bài"></select>
+          </div>
+          <div class="filter-group">
+            <select id="statusFilter" class="glass-select" aria-label="Lọc theo trạng thái và thẻ">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="unanswered">Chưa làm</option>
+              <option value="wrong">Câu làm sai</option>
+              <option value="correct">Câu làm đúng</option>
+              <option value="flagged">Đã đánh dấu xem lại</option>
+              <option value="exam2024">Đề CK 2024–2025 chuẩn (55 câu)</option>
+              <option value="trap">Chỉ câu Bẫy / Boss (Dễ mất điểm)</option>
+              <option value="blindIC">Nhận diện IC 74xx không nhắc tên</option>
+              <option value="pdfFixed">Câu đã sửa lỗi highlight sai trong PDF</option>
+              <option value="svg">Chỉ câu có sơ đồ mạch / hình vẽ SVG</option>
+            </select>
+          </div>
+          <label class="instant-toggle">
+            <input type="checkbox" id="instantGradeCheck" checked>
+            <span>Chấm đáp án ngay</span>
+          </label>
+        </div>
+
+        <!-- 2-Column Workspace: Question Card + Navigator Grid -->
+        <div class="practice-layout">
+          <article class="glass-panel question-card" id="practiceQuestionCard">
+            <!-- Populated dynamically by app.js -->
+          </article>
+
+          <aside class="glass-panel navigator-card" aria-label="Bảng danh sách câu hỏi">
+            <div class="nav-header">
+              <h2 class="nav-title">Bảng danh sách câu hỏi</h2>
+              <span class="nav-count" id="navCountLabel">200 câu</span>
+            </div>
+            <div class="nav-legend">
+              <span class="leg-item"><i class="dot dot-correct"></i>Đúng</span>
+              <span class="leg-item"><i class="dot dot-wrong"></i>Sai</span>
+              <span class="leg-item"><i class="dot dot-idle"></i>Chưa làm</span>
+              <span class="leg-item"><i class="dot dot-flag"></i>Đánh dấu</span>
+            </div>
+            <div class="nav-grid" id="practiceNavGrid"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: MOCK EXAM MODE ==================== -->
+      <section id="view-exam" class="mode-view" hidden aria-label="Chế độ thi thử bấm giờ">
+        <div id="examSetupView" class="glass-panel exam-setup-card">
+          <div class="exam-hero">
+            <span class="pill pill-accent">Mô phỏng phòng thi CO1023 HCMUT</span>
+            <h1>Thi Thử Cuối Kỳ — Digital Systems</h1>
+            <p class="muted-text">Chọn cấu trúc đề thi bên dưới. Trong lúc làm bài, ngăn kéo <strong>IC 74xx &amp; Bẫy</strong> sẽ tự động khóa (chế độ phòng thi) để bạn rèn phản xạ thật như đi thi cuối kỳ!</p>
+          </div>
+
+          <div class="preset-grid" id="examPresetGrid">
+            <button type="button" class="preset-card active" data-preset="exam2024">
+              <div class="preset-badge">Chuẩn 100% Đề Thật</div>
+              <div class="preset-title">Đề CK 2024–2025 (Mã 2003)</div>
+              <div class="preset-meta">55 câu • 90 phút • Đủ toàn bộ 55 câu đã kiểm chứng &amp; sửa lỗi key PDF</div>
+            </button>
+            <button type="button" class="preset-card" data-preset="full55">
+              <div class="preset-badge">Phân bổ đủ 8 dạng</div>
+              <div class="preset-title">Đề Tổng Hợp Ngẫu Nhiên</div>
+              <div class="preset-meta">55 câu • 90 phút • Bốc cân bằng theo đúng trọng số 8 dạng bài CO1023</div>
+            </button>
+            <button type="button" class="preset-card" data-preset="quick25">
+              <div class="preset-badge">Luyện tốc độ</div>
+              <div class="preset-title">Đề Tốc Chiến (25 câu)</div>
+              <div class="preset-meta">25 câu • 40 phút • Luyện phản xạ nhanh trước giờ G</div>
+            </button>
+            <button type="button" class="preset-card" data-preset="traps30">
+              <div class="preset-badge">Cày 10 điểm</div>
+              <div class="preset-title">Đề Bẫy &amp; IC 74xx Ẩn Tên</div>
+              <div class="preset-meta">30 câu • 45 phút • Tập trung 100% câu bẫy khó &amp; nhận diện IC không ghi nhãn</div>
+            </button>
+          </div>
+
+          <div class="exam-options-row">
+            <label class="instant-toggle">
+              <input type="checkbox" id="examShuffleOpts" checked>
+              <span>Trộn thứ tự đáp án A–D (tự đồng bộ lời giải)</span>
+            </label>
+            <span class="pass-note">Mức đạt: ≥ 5.0 / 10 (50%) • Mục tiêu của bạn: <strong>10.0 / 10</strong></span>
+          </div>
+
+          <div class="exam-start-wrap">
+            <button type="button" class="glass-btn btn-primary btn-lg" id="startExamBtn">
+              Bắt đầu làm bài thi →
+            </button>
+          </div>
+        </div>
+
+        <div id="examActiveView" hidden>
+          <div class="glass-panel exam-top-bar">
+            <div class="exam-bar-left">
+              <span class="exam-title-chip" id="examActiveTitle">Đề thi thử</span>
+              <span class="exam-timer" id="examTimerDisplay">90:00</span>
+              <span class="exam-answered-count" id="examAnsweredDisplay">Đã chọn: 0/55 câu</span>
+            </div>
+            <div class="exam-bar-right">
+              <button type="button" class="glass-btn btn-primary" id="submitExamBtn">Nộp bài &amp; Chấm điểm</button>
+              <button type="button" class="glass-btn btn-danger-soft" id="cancelExamBtn">Huỷ đề</button>
+            </div>
+          </div>
+          <div class="exam-sheet" id="examSheetContainer"></div>
+        </div>
+
+        <div id="examResultsView" hidden></div>
+      </section>
+
+      <!-- ==================== VIEW 3: INFINITE GENERATOR MODE ==================== -->
+      <section id="view-generator" class="mode-view" hidden aria-label="Bộ sinh bài tập tính toán vô hạn">
+        <div class="glass-panel gen-header-card">
+          <div class="gen-top">
+            <div>
+              <span class="pill pill-accent">Không bao giờ lặp • Tự tính đáp án &amp; lời giải song ngữ</span>
+              <h1 class="gen-title">Luyện Tính Toán &amp; IC Vô Hạn (∞)</h1>
+              <p class="muted-text">Tự động sinh câu trắc nghiệm đúng format đề thi CO1023 cho 10 dạng tính toán và nhận diện IC 74xx trọng tâm.</p>
+            </div>
+            <div class="gen-streak-box">
+              <div class="gen-metric">
+                <span class="stat-label">Chuỗi đúng</span>
+                <span class="stat-val val-flag" id="genStreak">0</span>
+              </div>
+              <div class="gen-metric">
+                <span class="stat-label">Đúng / Tổng</span>
+                <span class="stat-val val-correct" id="genScore">0/0</span>
+              </div>
+            </div>
+          </div>
+          <div class="gen-pills" id="genTypePills"></div>
+        </div>
+
+        <article class="glass-panel question-card gen-card" id="genQuestionCard"></article>
+      </section>
+
+      <!-- ==================== VIEW 4: BROWSE & QUICK REVIEW MODE ==================== -->
+      <section id="view-browse" class="mode-view" hidden aria-label="Tra cứu và ôn nhanh">
+        <div class="glass-panel filter-bar browse-bar">
+          <div class="search-box-wrap">
+            <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="browseSearchInput" class="glass-input" placeholder="Tìm theo từ khóa, mã IC (74163, 7485, 7447...), công thức hoặc bẫy...">
+          </div>
+          <select id="browseCatFilter" class="glass-select" aria-label="Lọc dạng bài tra cứu"></select>
+          <select id="browseTagFilter" class="glass-select" aria-label="Lọc thẻ tra cứu">
+            <option value="all">Tất cả loại câu</option>
+            <option value="exam2024">Đề CK 2024 (55 câu)</option>
+            <option value="trap">Câu Bẫy / Boss</option>
+            <option value="blindIC">IC 74xx không nhắc tên</option>
+            <option value="pdfFixed">Đã sửa lỗi PDF 2024</option>
+            <option value="svg">Có sơ đồ SVG</option>
+          </select>
+          <label class="instant-toggle">
+            <input type="checkbox" id="browseShowAnswers" checked>
+            <span>Hiện sẵn đáp án đúng</span>
+          </label>
+        </div>
+        <div class="browse-meta-line" id="browseCountMeta">Hiển thị 200 câu hỏi</div>
+        <div class="browse-list" id="browseListContainer"></div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-panel app-footer" role="contentinfo">
+      <span><strong>CO1023 — Ôn Tập Hệ Thống Số (Digital Systems)</strong> • 200 câu chia 8 dạng (đủ 55 câu Đề CK 2024–2025 đã kiểm chứng) + 10 Bộ sinh bài tập vô hạn + Từ điển 29 IC 74xx</span>
+      <span>ColorOS 17 Glassmorphism • Hoạt động 100% Offline</span>
+    </footer>
+  </div>
+
+  <!-- Slide-Over Reference Drawer: 28 IC 74xx + 26 Traps + 10/10 Formulas -->
+  <div class="drawer-backdrop" id="guideBackdrop" hidden></div>
+  <aside class="glass-drawer" id="guideDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawerTitle">Cẩm Nang 10đ: IC 74xx &amp; Bẫy Thi</h2>
+        <p class="drawer-sub">Học thuộc các IC quen thuộc KHÔNG nhắc tên trong đề thi CO1023</p>
+      </div>
+      <button type="button" class="glass-btn icon-only" id="closeGuideBtn" aria-label="Đóng ngăn kéo tra cứu">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" class="drawer-tab active" data-dtab="ics">29 IC 74xx (Ẩn tên)</button>
+      <button type="button" class="drawer-tab" data-dtab="traps">26 Bẫy &amp; Lỗi PDF</button>
+      <button type="button" class="drawer-tab" data-dtab="formulas">Bảng Công Thức</button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" hidden>
+    <div class="glass-panel modal-box">
+      <h3 id="modalTitle">Xác nhận</h3>
+      <p id="modalMessage" class="muted-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="glass-btn" id="modalCancelBtn">Huỷ bỏ</button>
+        <button type="button" class="glass-btn btn-primary" id="modalConfirmBtn">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <!-- Classic Deferred Scripts (Works on BOTH file:// and http:// with zero build step!) -->
+  <script src="js/svg-diagrams.js"></script>
+  <script src="js/data-ic-guide.js"></script>
+  <script src="js/data-part1.js"></script>
+  <script src="js/data-part2.js"></script>
+  <script src="js/data-part3.js"></script>
+  <script src="js/data-part4.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "co1023-digital-systems-prep",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CO1023 Digital Systems (HCMUT) Final Exam Prep — 200+ Verified MCQs, Infinite Generator, 29 IC 74xx Guide & ColorOS 17 Glassmorphism UI",
+  "scripts": {
+    "test": "node scripts/validate_bank.mjs"
+  }
+}
