@@ -714,7 +714,7 @@
           stem: `How is the decimal digit ${digit} indicated on the active-LOW outputs (a'b'c'd'e'f'g') of a 7447 BCD-to-7-segment decoder?`,
           options: packed.options,
           answer: packed.answer,
-          diagram: { type: '7seg', bits: hi, caption: `Digit ${digit} — Segments ${onNames} ON` },
+          diagram: { type: '7seg', bits: hi },
           exp: {
             core: `IC 7447 là bộ giải mã BCD sang LED 7 đoạn loại Common-Anode (cực dương chung) với 7 ngõ ra tích cực MỨC THẤP (Active-LOW): mức 0 = đoạn SÁNG, mức 1 = đoạn TẮT.`,
             steps: [
