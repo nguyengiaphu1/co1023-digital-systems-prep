@@ -23,8 +23,8 @@
   const state = {
     mode: 'practice',
     theme: 'light',
-    wallpaper: 'aqua',
-    blur: 8,
+    wallpaper: 'warm',
+    blur: 14,
     motion: true,
     // Practice
     order: ALL_QUESTIONS.map((q) => q.id),
@@ -73,8 +73,10 @@
       if (!raw) return;
       const saved = JSON.parse(raw);
       if (saved.theme) state.theme = saved.theme;
-      if (saved.wallpaper) state.wallpaper = saved.wallpaper;
-      if (typeof saved.blur === 'number') state.blur = saved.blur;
+      if (saved.uiVersion >= 2) {
+        if (saved.wallpaper) state.wallpaper = saved.wallpaper;
+        if (typeof saved.blur === 'number') state.blur = saved.blur;
+      }
       if (typeof saved.motion === 'boolean') state.motion = saved.motion;
       if (saved.answers && typeof saved.answers === 'object') state.answers = saved.answers;
       if (saved.revealed && typeof saved.revealed === 'object') state.revealed = saved.revealed;
@@ -91,6 +93,7 @@
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        uiVersion: 2,
         theme: state.theme,
         wallpaper: state.wallpaper,
         blur: state.blur,
