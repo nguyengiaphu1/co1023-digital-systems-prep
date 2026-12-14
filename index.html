@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=3">
 </head>
 <body>
   <!-- Warmly Calm Atmospheric Light & Concentric Halo Stage -->
@@ -44,7 +44,8 @@
         </button>
       </div>
 
-      <nav class="mode-tabs" role="tablist" aria-label="Chế độ học tập">
+      <nav class="mode-tabs" id="modeTabs" role="tablist" aria-label="Chế độ học tập">
+        <span class="segmented-thumb" id="modeTabThumb" aria-hidden="true"></span>
         <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="practice">
           Luyện tập <span class="tab-count" id="tabPracticeCount">200</span>
         </button>
@@ -343,7 +344,8 @@
       </button>
     </div>
 
-    <div class="drawer-tabs" role="tablist">
+    <div class="drawer-tabs" id="drawerTabs" role="tablist">
+      <span class="segmented-thumb" id="drawerTabThumb" aria-hidden="true"></span>
       <button type="button" class="drawer-tab active" data-dtab="ics">29 IC 74xx (Ẩn tên)</button>
       <button type="button" class="drawer-tab" data-dtab="traps">26 Bẫy &amp; Lỗi PDF</button>
       <button type="button" class="drawer-tab" data-dtab="formulas">Bảng Công Thức</button>
@@ -375,6 +377,6 @@
   <script src="js/data-part3.js"></script>
   <script src="js/data-part4.js"></script>
   <script src="js/generator.js"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>

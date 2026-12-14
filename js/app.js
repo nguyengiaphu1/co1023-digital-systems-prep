@@ -182,6 +182,32 @@
   }
 
   // ==================== NAVIGATION & MODES ====================
+  function syncSegmentedThumb(containerId, thumbId, activeSelector, instant) {
+    const container = document.getElementById(containerId);
+    const thumb = document.getElementById(thumbId);
+    if (!container || !thumb) return;
+    const active = container.querySelector(activeSelector);
+    if (!active || active.offsetWidth === 0) return;
+
+    const left = active.offsetLeft;
+    const width = active.offsetWidth;
+    const shouldSnap = instant || !thumb.classList.contains('ready');
+
+    if (shouldSnap) {
+      thumb.classList.add('no-transition');
+      thumb.style.width = width + 'px';
+      thumb.style.transform = `translate3d(${left}px, 0, 0)`;
+      // Force layout before re-enabling transitions so initial paint does not slide in
+      void thumb.offsetWidth;
+      thumb.classList.add('ready');
+      container.classList.add('has-thumb');
+      requestAnimationFrame(() => thumb.classList.remove('no-transition'));
+    } else {
+      thumb.style.width = width + 'px';
+      thumb.style.transform = `translate3d(${left}px, 0, 0)`;
+    }
+  }
+
   function switchMode(mode, updateHash) {
     if (!['practice', 'exam', 'generator', 'browse'].includes(mode)) mode = 'practice';
     state.mode = mode;
@@ -191,6 +217,7 @@
       tab.classList.toggle('active', active);
       tab.setAttribute('aria-selected', String(active));
     });
+    syncSegmentedThumb('modeTabs', 'modeTabThumb', '.mode-tab.active', updateHash === false);
 
     ['practice', 'exam', 'generator', 'browse'].forEach((m) => {
       const sec = document.getElementById('view-' + m);
@@ -944,7 +971,7 @@
     }
     document.getElementById('guideBackdrop').hidden = false;
     document.getElementById('guideDrawer').hidden = false;
-    renderDrawerBody();
+    renderDrawerBody(true);
   }
 
   function closeGuideDrawer() {
@@ -952,13 +979,14 @@
     document.getElementById('guideDrawer').hidden = true;
   }
 
-  function renderDrawerBody() {
+  function renderDrawerBody(instantThumb) {
     const body = document.getElementById('drawerBody');
     const guide = window.DS_GUIDE || { ics: [], traps: [], formulas: [] };
 
     document.querySelectorAll('.drawer-tab').forEach((t) => {
       t.classList.toggle('active', t.dataset.dtab === state.drawerTab);
     });
+    syncSegmentedThumb('drawerTabs', 'drawerTabThumb', '.drawer-tab.active', !!instantThumb);
 
     if (state.drawerTab === 'ics') {
       const families = ['all', ...Array.from(new Set(guide.ics.map((x) => x.family)))];
@@ -1260,6 +1288,17 @@
 
     const hashMode = (window.location.hash || '').replace('#', '');
     switchMode(['practice', 'exam', 'generator', 'browse'].includes(hashMode) ? hashMode : 'practice', false);
+
+    const resyncThumbs = () => {
+      syncSegmentedThumb('modeTabs', 'modeTabThumb', '.mode-tab.active', true);
+      if (!document.getElementById('guideDrawer').hidden) {
+        syncSegmentedThumb('drawerTabs', 'drawerTabThumb', '.drawer-tab.active', true);
+      }
+    };
+    window.addEventListener('resize', resyncThumbs);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(resyncThumbs);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
