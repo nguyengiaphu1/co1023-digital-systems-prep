@@ -52,6 +52,9 @@
     genStreak: 0,
     genRight: 0,
     genTotal: 0,
+    genHistory: [],       // [{ uid, time, genId, badge, lo, stem, options, answer, chosen, isCorrect, diagram, exp }]
+    genHistoryFilter: 'all',
+    genHistoryOpen: {},
     // Browse
     browseQuery: '',
     browseCat: 'all',
@@ -59,7 +62,7 @@
     browseShowAns: true,
     browseUserPick: {},
     browseOpenExp: {},
-    // Drawer
+    // Guide Page (IC 74xx, Traps & Formulas)
     drawerTab: 'ics',
     drawerIcQuery: '',
     drawerIcFamily: 'all',
@@ -85,6 +88,10 @@
       if (Array.isArray(saved.order) && saved.order.length === ALL_QUESTIONS.length) {
         state.order = saved.order;
       }
+      if (Array.isArray(saved.genHistory)) state.genHistory = saved.genHistory.slice(0, 100);
+      if (typeof saved.genStreak === 'number') state.genStreak = saved.genStreak;
+      if (typeof saved.genRight === 'number') state.genRight = saved.genRight;
+      if (typeof saved.genTotal === 'number') state.genTotal = saved.genTotal;
     } catch (_) {
       /* ignore corrupt storage */
     }
@@ -102,7 +109,11 @@
         revealed: state.revealed,
         flagged: state.flagged,
         instantGrade: state.instantGrade,
-        order: state.order
+        order: state.order,
+        genHistory: state.genHistory.slice(0, 100),
+        genStreak: state.genStreak,
+        genRight: state.genRight,
+        genTotal: state.genTotal
       }));
     } catch (_) {
       /* ignore quota error */
@@ -209,7 +220,11 @@
   }
 
   function switchMode(mode, updateHash) {
-    if (!['practice', 'exam', 'generator', 'browse'].includes(mode)) mode = 'practice';
+    if (!['practice', 'exam', 'generator', 'browse', 'guide'].includes(mode)) mode = 'practice';
+    if (mode === 'guide' && state.examActive) {
+      showToast('Đang trong phòng thi — trang IC 74xx & Bẫy đã tạm khóa!');
+      return;
+    }
     state.mode = mode;
 
     document.querySelectorAll('.mode-tab').forEach((tab) => {
@@ -219,8 +234,9 @@
     });
     syncSegmentedThumb('modeTabs', 'modeTabThumb', '.mode-tab.active', updateHash === false);
 
-    ['practice', 'exam', 'generator', 'browse'].forEach((m) => {
+    ['practice', 'exam', 'generator', 'browse', 'guide'].forEach((m) => {
       const sec = document.getElementById('view-' + m);
+      if (!sec) return;
       sec.hidden = m !== mode;
       sec.classList.toggle('active', m === mode);
     });
@@ -234,6 +250,7 @@
       if (!state.genCurrent) loadNextGeneratedQuestion();
       renderGenerator();
     } else if (mode === 'browse') renderBrowse();
+    else if (mode === 'guide') renderGuidePage(true);
   }
 
   // ==================== PRACTICE MODE ====================
@@ -297,20 +314,64 @@
     document.getElementById('progressBarFill').style.width = pct + '%';
   }
 
+  function extractStepsFromCore(coreText) {
+    if (!coreText) return [];
+    // Split cleanly when static explanations contain explicit "Bước 1:" or "•" bullet segments
+    if (/Bước\s*1\s*[:—–-]/i.test(coreText)) {
+      return coreText.split(/(?=Bước\s*\d+\s*[:—–-]|Kiểm tra)/i).map((s) => s.trim()).filter(Boolean);
+    }
+    if (coreText.includes(' • ')) {
+      return coreText.split(' • ').map((s) => s.trim()).filter(Boolean);
+    }
+    return [];
+  }
+
   function renderExplanationHTML(q, showPdfNote) {
     const pdfBanner = (showPdfNote && q.pdfFixed)
       ? `<div class="exp-warn"><strong>⚠️ Cảnh báo lỗi key PDF 2024:</strong> File đề scan gốc của sinh viên đã highlight sai đáp án câu này. Đáp án hiển thị ở đây đã được kiểm chứng toán học 100%!</div>`
       : '';
+
+    const explicitSteps = Array.isArray(q.exp.steps) && q.exp.steps.length ? q.exp.steps : null;
+    const autoSteps = explicitSteps ? null : extractStepsFromCore(q.exp.core);
+    const stepsList = explicitSteps || (autoSteps && autoSteps.length >= 2 ? autoSteps : null);
+
+    const coreBlock = explicitSteps
+      ? `<div class="exp-section"><strong>Bản chất bài toán:</strong> ${esc(q.exp.core)}</div>`
+      : (stepsList ? '' : `<div class="exp-section"><strong>Bản chất &amp; Phân tích:</strong> ${esc(q.exp.core)}</div>`);
+
+    const stepsHtml = stepsList
+      ? `
+        <ol class="exp-steps">
+          ${stepsList.map((st, idx) => `
+            <li class="exp-step-item">
+              <span class="exp-step-num">${idx + 1}</span>
+              <span class="exp-step-text">${esc(st)}</span>
+            </li>
+          `).join('')}
+        </ol>
+      `
+      : '';
+
+    const distractorsHtml = q.exp.distractors
+      ? `
+        <div class="exp-distractors">
+          <strong>Phân tích bẫy &amp; phương án nhiễu:</strong>
+          <div class="exp-distractor-lines">${esc(q.exp.distractors)}</div>
+        </div>
+      `
+      : '';
+
     return `
       <div class="exp-box">
         <div class="exp-head">
-          <span class="exp-title">Giải thích chi tiết (Bilingual Explanation)</span>
+          <span class="exp-title">Lời giải chi tiết từng bước</span>
           <span class="pill">${esc(q.source || q.lo || 'CO1023')}</span>
         </div>
         ${pdfBanner}
-        <div class="exp-section"><strong>Bản chất &amp; Phân tích:</strong> ${esc(q.exp.core)}</div>
+        ${coreBlock}
+        ${stepsHtml}
         <div class="exp-tip"><strong>Mẹo làm nhanh 3 giây:</strong> ${esc(q.exp.tip)}</div>
-        ${q.exp.distractors ? `<div class="exp-section"><strong>Phân tích phương án nhiễu / Bẫy:</strong> ${esc(q.exp.distractors)}</div>` : ''}
+        ${distractorsHtml}
       </div>
     `;
   }
@@ -495,11 +556,12 @@
 
   // ==================== MOCK EXAM MODE ====================
   function setExamGuideLock(locked) {
-    const btn = document.getElementById('openGuideBtn');
-    const lbl = document.getElementById('guideBtnLabel');
-    btn.disabled = locked;
-    lbl.textContent = locked ? 'Phòng thi (Đã khoá)' : 'IC 74xx & Bẫy';
-    if (locked) closeGuideDrawer();
+    const tab = document.getElementById('guideModeTab');
+    const lbl = document.getElementById('guideTabLabel');
+    if (tab) tab.disabled = locked;
+    if (lbl) lbl.textContent = locked ? 'IC 74xx (Khoá)' : 'IC 74xx & Bẫy';
+    if (locked && state.mode === 'guide') switchMode('exam', false);
+    syncSegmentedThumb('modeTabs', 'modeTabThumb', '.mode-tab.active', true);
   }
 
   function buildExamPaper(preset) {
@@ -864,8 +926,30 @@
         const idx = Number(btn.dataset.gopt);
         state.genChosen = idx;
         state.genTotal++;
-        if (idx === q.answer) { state.genRight++; state.genStreak++; }
+        const ok = idx === q.answer;
+        if (ok) { state.genRight++; state.genStreak++; }
         else { state.genStreak = 0; }
+
+        // Save solved problem into persistent history (newest first, cap 100)
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        state.genHistory.unshift({
+          uid: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          num: state.genTotal,
+          time: timeStr,
+          genId: q.genId,
+          badge: q.badge,
+          lo: q.lo,
+          stem: q.stem,
+          options: q.options.slice(),
+          answer: q.answer,
+          chosen: idx,
+          isCorrect: ok,
+          diagram: q.diagram || null,
+          exp: q.exp
+        });
+        if (state.genHistory.length > 100) state.genHistory = state.genHistory.slice(0, 100);
+        saveState();
         renderGenerator();
       });
     });
@@ -873,6 +957,118 @@
     document.getElementById('genNextBtn').addEventListener('click', () => {
       loadNextGeneratedQuestion();
       renderGenerator();
+    });
+
+    renderGeneratorHistory();
+  }
+
+  function renderGeneratorHistory() {
+    const host = document.getElementById('genHistoryCard');
+    if (!host) return;
+
+    const totalSaved = state.genHistory.length;
+    const wrongCount = state.genHistory.filter((h) => !h.isCorrect).length;
+    const filtered = state.genHistoryFilter === 'wrong'
+      ? state.genHistory.filter((h) => !h.isCorrect)
+      : state.genHistory;
+
+    host.innerHTML = `
+      <div class="gen-history-head">
+        <div class="gen-history-title-wrap">
+          <h2 class="gen-history-title">Lịch sử bài tính toán đã làm</h2>
+          <span class="pill">${totalSaved} câu đã lưu</span>
+        </div>
+        <div class="gen-history-controls">
+          <button type="button" class="gen-pill ${state.genHistoryFilter === 'all' ? 'active' : ''}" data-ghf="all">Tất cả (${totalSaved})</button>
+          <button type="button" class="gen-pill ${state.genHistoryFilter === 'wrong' ? 'active' : ''}" data-ghf="wrong">Chỉ câu sai (${wrongCount})</button>
+          ${totalSaved > 0 ? '<button type="button" class="glass-btn btn-danger-soft" id="clearGenHistBtn">Xoá lịch sử</button>' : ''}
+        </div>
+      </div>
+      ${filtered.length === 0 ? `
+        <div class="empty-state" style="padding: 24px 12px;">
+          <h3>${totalSaved === 0 ? 'Chưa có lịch sử làm bài tính toán vô hạn' : 'Tuyệt vời! Chưa có câu nào làm sai trong lịch sử'}</h3>
+          <p class="muted-text">${totalSaved === 0 ? 'Mỗi câu bạn chọn đáp án ở phía trên sẽ tự động lưu vào đây (kèm đầy đủ sơ đồ và lời giải từng bước) để bạn xem lại bất cứ lúc nào.' : 'Chuyển sang tab "Tất cả" để xem lại toàn bộ các câu bạn đã giải đúng.'}</p>
+        </div>
+      ` : `
+        <div class="gen-history-list">
+          ${filtered.map((item) => {
+            const isOpen = !!state.genHistoryOpen[item.uid];
+            const svgHtml = isOpen && item.diagram && window.DS_SVG ? window.DS_SVG.get(item.diagram) : '';
+            return `
+              <article class="gen-hist-item">
+                <div class="gen-hist-top">
+                  <div class="q-pills">
+                    <span class="pill pill-num">#${item.num}</span>
+                    <span class="pill pill-accent">${esc(item.badge)}</span>
+                    <span class="pill ${item.isCorrect ? 'pill-correct' : 'pill-wrong'}">${item.isCorrect ? '✓ Đúng' : '✕ Sai'}</span>
+                  </div>
+                  <span class="gen-hist-time">${esc(item.time || '')}</span>
+                </div>
+                <p class="gen-hist-stem">${esc(item.stem)}</p>
+                <div class="gen-hist-answers">
+                  <span>Bạn chọn: <strong class="${item.isCorrect ? 'val-correct' : 'val-wrong'}">${LETTERS[item.chosen]}. ${esc(item.options[item.chosen])}</strong></span>
+                  ${!item.isCorrect ? `<span>Đáp án đúng: <strong class="val-correct">${LETTERS[item.answer]}. ${esc(item.options[item.answer])}</strong></span>` : ''}
+                </div>
+                <div class="gen-hist-actions">
+                  <button type="button" class="glass-btn gh-toggle-btn" data-uid="${esc(item.uid)}">${isOpen ? 'Ẩn lời giải chi tiết' : 'Xem lời giải chi tiết'}</button>
+                  <button type="button" class="glass-btn gh-retry-btn" data-gid="${esc(item.genId)}">Luyện tiếp dạng này →</button>
+                </div>
+                ${isOpen ? `
+                  <div class="gen-hist-detail">
+                    ${svgHtml ? `<div class="diagram-sheet">${svgHtml}</div>` : ''}
+                    ${renderExplanationHTML(item, false)}
+                  </div>
+                ` : ''}
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `}
+    `;
+
+    host.querySelectorAll('[data-ghf]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.genHistoryFilter = btn.dataset.ghf;
+        renderGeneratorHistory();
+      });
+    });
+
+    const clearBtn = document.getElementById('clearGenHistBtn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        openConfirmModal(
+          'Xoá lịch sử tính toán vô hạn?',
+          'Toàn bộ lịch sử các câu đã làm và bộ đếm chuỗi đúng trong mục Tính toán ∞ sẽ được đặt lại về 0.',
+          'Xoá lịch sử',
+          () => {
+            state.genHistory = [];
+            state.genHistoryOpen = {};
+            state.genStreak = 0;
+            state.genRight = 0;
+            state.genTotal = 0;
+            saveState();
+            renderGenerator();
+            showToast('Đã xoá lịch sử tính toán vô hạn!');
+          }
+        );
+      });
+    }
+
+    host.querySelectorAll('.gh-toggle-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const uid = btn.dataset.uid;
+        state.genHistoryOpen[uid] = !state.genHistoryOpen[uid];
+        renderGeneratorHistory();
+      });
+    });
+
+    host.querySelectorAll('.gh-retry-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.genType = btn.dataset.gid || 'all';
+        loadNextGeneratedQuestion();
+        renderGenerator();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     });
   }
 
@@ -963,30 +1159,18 @@
     });
   }
 
-  // ==================== SLIDE-OVER DRAWER (28 IC 74xx + 26 TRAPS + FORMULAS) ====================
-  function openGuideDrawer() {
-    if (state.examActive) {
-      showToast('Đang trong phòng thi — cẩm nang đã tạm khóa!');
-      return;
-    }
-    document.getElementById('guideBackdrop').hidden = false;
-    document.getElementById('guideDrawer').hidden = false;
-    renderDrawerBody(true);
-  }
-
-  function closeGuideDrawer() {
-    document.getElementById('guideBackdrop').hidden = true;
-    document.getElementById('guideDrawer').hidden = true;
-  }
-
-  function renderDrawerBody(instantThumb) {
-    const body = document.getElementById('drawerBody');
+  // ==================== DEDICATED IC 74xx & TRAPS FULL PAGE ====================
+  function renderGuidePage(instantThumb) {
+    const body = document.getElementById('guidePageBody');
+    if (!body) return;
     const guide = window.DS_GUIDE || { ics: [], traps: [], formulas: [] };
 
-    document.querySelectorAll('.drawer-tab').forEach((t) => {
-      t.classList.toggle('active', t.dataset.dtab === state.drawerTab);
+    document.querySelectorAll('.guide-tab').forEach((t) => {
+      const active = t.dataset.dtab === state.drawerTab;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', String(active));
     });
-    syncSegmentedThumb('drawerTabs', 'drawerTabThumb', '.drawer-tab.active', !!instantThumb);
+    syncSegmentedThumb('guidePageTabs', 'guideTabThumb', '.guide-tab.active', !!instantThumb);
 
     if (state.drawerTab === 'ics') {
       const families = ['all', ...Array.from(new Set(guide.ics.map((x) => x.family)))];
@@ -1001,76 +1185,97 @@
       });
 
       body.innerHTML = `
-        <input type="search" id="icDrawerSearch" class="glass-input" value="${esc(state.drawerIcQuery)}" placeholder="Tìm mã IC (74163, 7485, 7447, 74138, 74151...)" style="width:100%">
-        <div class="gen-pills">
-          ${families.map((f) => `<button type="button" class="gen-pill ${state.drawerIcFamily === f ? 'active' : ''}" data-icfam="${esc(f)}">${f === 'all' ? 'Tất cả (' + guide.ics.length + ')' : esc(f)}</button>`).join('')}
-        </div>
-        ${filtered.map((ic) => `
-          <div class="ic-card">
-            <div class="ic-card-head">
-              <span class="ic-code">IC ${esc(ic.code)}</span>
-              <span class="pill">${esc(ic.family)}</span>
-            </div>
-            <div class="ic-name">${esc(ic.name)}</div>
-            <div class="ic-detail"><strong>Chân &amp; Cấu trúc:</strong> ${esc(ic.pins)}</div>
-            <div class="ic-detail"><strong>Mức tích cực:</strong> ${esc(ic.active)}</div>
-            <div class="ic-detail"><strong>Kích xung:</strong> ${esc(ic.trigger)}</div>
-            <div class="ic-tip"><strong>Mẹo đi thi:</strong> ${esc(ic.examTip)}</div>
+        <div class="glass-panel guide-toolbar">
+          <div class="search-box-wrap">
+            <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="icGuideSearch" class="glass-input" value="${esc(state.drawerIcQuery)}" placeholder="Tìm mã IC (7447, 74151, 74163, 7485, 74138...), chức năng hoặc chân...">
           </div>
-        `).join('')}
+          <div class="gen-pills">
+            ${families.map((f) => `<button type="button" class="gen-pill ${state.drawerIcFamily === f ? 'active' : ''}" data-icfam="${esc(f)}">${f === 'all' ? 'Tất cả (' + guide.ics.length + ')' : esc(f)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="browse-meta-line">Hiển thị ${filtered.length} / ${guide.ics.length} IC 74xx</div>
+        ${filtered.length === 0 ? `
+          <div class="glass-panel empty-state"><h3>Không tìm thấy IC nào khớp "${esc(state.drawerIcQuery)}"</h3></div>
+        ` : `
+          <div class="guide-grid">
+            ${filtered.map((ic) => `
+              <article class="ic-card">
+                <div class="ic-card-head">
+                  <span class="ic-code">IC ${esc(ic.code)}</span>
+                  <span class="pill">${esc(ic.family)}</span>
+                </div>
+                <div class="ic-name">${esc(ic.name)}</div>
+                <div class="ic-detail"><strong>Chân &amp; Cấu trúc:</strong> ${esc(ic.pins)}</div>
+                <div class="ic-detail"><strong>Mức tích cực:</strong> ${esc(ic.active)}</div>
+                <div class="ic-detail"><strong>Kích xung:</strong> ${esc(ic.trigger)}</div>
+                <div class="ic-tip"><strong>Mẹo đi thi:</strong> ${esc(ic.examTip)}</div>
+              </article>
+            `).join('')}
+          </div>
+        `}
       `;
 
-      const inp = document.getElementById('icDrawerSearch');
+      const inp = document.getElementById('icGuideSearch');
       inp.addEventListener('input', (e) => {
         state.drawerIcQuery = e.target.value;
         const pos = inp.selectionStart;
-        renderDrawerBody();
-        const newInp = document.getElementById('icDrawerSearch');
+        renderGuidePage(true);
+        const newInp = document.getElementById('icGuideSearch');
         newInp.focus();
         newInp.setSelectionRange(pos, pos);
       });
       body.querySelectorAll('[data-icfam]').forEach((b) => {
         b.addEventListener('click', () => {
           state.drawerIcFamily = b.dataset.icfam;
-          renderDrawerBody();
+          renderGuidePage(true);
         });
       });
     } else if (state.drawerTab === 'traps') {
       const cats = ['all', ...Array.from(new Set(guide.traps.map((t) => t.cat)))];
       const filtered = guide.traps.filter((t) => state.drawerTrapCat === 'all' || t.cat === state.drawerTrapCat);
       body.innerHTML = `
-        <div class="gen-pills">
-          ${cats.map((c) => `<button type="button" class="gen-pill ${state.drawerTrapCat === c ? 'active' : ''}" data-tcat="${esc(c)}">${c === 'all' ? 'Tất cả (' + guide.traps.length + ')' : esc(c)}</button>`).join('')}
-        </div>
-        ${filtered.map((t) => `
-          <div class="trap-card">
-            <div class="ic-card-head">
-              <span class="pill pill-trap">Bẫy #${t.id}</span>
-              <span class="pill">${esc(t.cat)}</span>
-            </div>
-            <div class="ic-name">${esc(t.title)}</div>
-            <div class="ic-detail">${esc(t.detail)}</div>
+        <div class="glass-panel guide-toolbar">
+          <div class="gen-pills">
+            ${cats.map((c) => `<button type="button" class="gen-pill ${state.drawerTrapCat === c ? 'active' : ''}" data-tcat="${esc(c)}">${c === 'all' ? 'Tất cả (' + guide.traps.length + ')' : esc(c)}</button>`).join('')}
           </div>
-        `).join('')}
+        </div>
+        <div class="browse-meta-line">Hiển thị ${filtered.length} / ${guide.traps.length} bẫy thi thường gặp</div>
+        <div class="guide-grid">
+          ${filtered.map((t) => `
+            <article class="trap-card">
+              <div class="ic-card-head">
+                <span class="pill pill-trap">Bẫy #${t.id}</span>
+                <span class="pill">${esc(t.cat)}</span>
+              </div>
+              <div class="ic-name">${esc(t.title)}</div>
+              <div class="ic-detail">${esc(t.detail)}</div>
+            </article>
+          `).join('')}
+        </div>
       `;
       body.querySelectorAll('[data-tcat]').forEach((b) => {
         b.addEventListener('click', () => {
           state.drawerTrapCat = b.dataset.tcat;
-          renderDrawerBody();
+          renderGuidePage(true);
         });
       });
     } else {
-      body.innerHTML = guide.formulas.map((fg) => `
-        <div class="formula-card">
-          <div class="ic-name" style="color:var(--accent);margin-bottom:4px;">${esc(fg.group)}</div>
-          ${fg.items.map((it) => `
-            <div class="formula-row">
-              <span class="formula-k">${esc(it.k)}</span>
-              <span class="formula-v">${esc(it.v)}</span>
-            </div>
+      body.innerHTML = `
+        <div class="guide-grid formulas-grid">
+          ${guide.formulas.map((fg) => `
+            <article class="formula-card">
+              <div class="ic-name" style="color:var(--accent-strong);margin-bottom:4px;">${esc(fg.group)}</div>
+              ${fg.items.map((it) => `
+                <div class="formula-row">
+                  <span class="formula-k">${esc(it.k)}</span>
+                  <span class="formula-v">${esc(it.v)}</span>
+                </div>
+              `).join('')}
+            </article>
           `).join('')}
         </div>
-      `).join('');
+      `;
     }
   }
 
@@ -1223,14 +1428,11 @@
       renderBrowse();
     });
 
-    // Drawer controls
-    document.getElementById('openGuideBtn').addEventListener('click', openGuideDrawer);
-    document.getElementById('closeGuideBtn').addEventListener('click', closeGuideDrawer);
-    document.getElementById('guideBackdrop').addEventListener('click', closeGuideDrawer);
-    document.querySelectorAll('.drawer-tab').forEach((tab) => {
+    // Dedicated Guide Page sub-tabs
+    document.querySelectorAll('.guide-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         state.drawerTab = tab.dataset.dtab;
-        renderDrawerBody();
+        renderGuidePage(false);
       });
     });
 
@@ -1246,12 +1448,11 @@
     document.addEventListener('keydown', (e) => {
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (e.key === 'Escape') {
-        closeGuideDrawer();
         closeConfirmModal();
         appPop.hidden = true;
         return;
       }
-      if (state.mode !== 'practice' || !document.getElementById('confirmModal').hidden || !document.getElementById('guideDrawer').hidden) return;
+      if (state.mode !== 'practice' || !document.getElementById('confirmModal').hidden) return;
 
       const ids = getFilteredPracticeIds();
       if (!ids.length) return;
@@ -1287,12 +1488,12 @@
     bindGlobalEvents();
 
     const hashMode = (window.location.hash || '').replace('#', '');
-    switchMode(['practice', 'exam', 'generator', 'browse'].includes(hashMode) ? hashMode : 'practice', false);
+    switchMode(['practice', 'exam', 'generator', 'browse', 'guide'].includes(hashMode) ? hashMode : 'practice', false);
 
     const resyncThumbs = () => {
       syncSegmentedThumb('modeTabs', 'modeTabThumb', '.mode-tab.active', true);
-      if (!document.getElementById('guideDrawer').hidden) {
-        syncSegmentedThumb('drawerTabs', 'drawerTabThumb', '.drawer-tab.active', true);
+      if (state.mode === 'guide') {
+        syncSegmentedThumb('guidePageTabs', 'guideTabThumb', '.guide-tab.active', true);
       }
     };
     window.addEventListener('resize', resyncThumbs);

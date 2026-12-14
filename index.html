@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=3">
+  <link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
   <!-- Warmly Calm Atmospheric Light & Concentric Halo Stage -->
@@ -58,14 +58,12 @@
         <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="browse">
           Tra cứu
         </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="guide" id="guideModeTab">
+          <span id="guideTabLabel">IC 74xx &amp; Bẫy</span>
+        </button>
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="glass-btn btn-accent-soft" id="openGuideBtn" aria-label="Mở cẩm nang IC 74xx và 26 Bẫy">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
-          <span id="guideBtnLabel">IC 74xx &amp; Bẫy</span>
-        </button>
-
         <div class="appearance-wrap">
           <button type="button" class="glass-btn" id="appearanceBtn" aria-expanded="false" aria-controls="appearancePopover" aria-label="Tùy chỉnh sắc độ và giao diện">
             <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3.5 6.5H16.5"/><circle cx="7.5" cy="6.5" r="2" fill="var(--glass-bg-strong)"/><path d="M3.5 13.5H16.5"/><circle cx="12.5" cy="13.5" r="2" fill="var(--glass-bg-strong)"/></svg>
@@ -296,6 +294,9 @@
         </div>
 
         <article class="glass-panel question-card gen-card" id="genQuestionCard"></article>
+
+        <!-- Persistent Infinite Generator History -->
+        <section class="glass-panel gen-history-card" id="genHistoryCard" aria-label="Lịch sử câu tính toán vô hạn"></section>
       </section>
 
       <!-- ==================== VIEW 4: BROWSE & QUICK REVIEW MODE ==================== -->
@@ -322,6 +323,26 @@
         <div class="browse-meta-line" id="browseCountMeta">Hiển thị 200 câu hỏi</div>
         <div class="browse-list" id="browseListContainer"></div>
       </section>
+
+      <!-- ==================== VIEW 5: DEDICATED IC 74xx & TRAPS PAGE ==================== -->
+      <section id="view-guide" class="mode-view" hidden aria-label="Cẩm nang IC 74xx, 26 Bẫy thi và Bảng công thức">
+        <div class="glass-panel guide-header-card">
+          <div class="guide-hero-top">
+            <div>
+              <h1 class="gen-title">Cẩm Nang 10đ: 29 IC 74xx &amp; 26 Bẫy Thi</h1>
+              <p class="muted-text">Trang tra cứu chuyên sâu toàn bộ 29 IC 74xx thường gặp (7447, 74151, 74163, 7485, 74138...) hay ra dạng ẩn tên, 26 bẫy dễ mất điểm và bảng công thức chuẩn đề CO1023.</p>
+            </div>
+            <div class="guide-tabs" id="guidePageTabs" role="tablist" aria-label="Chuyên mục cẩm nang">
+              <span class="segmented-thumb" id="guideTabThumb" aria-hidden="true"></span>
+              <button type="button" class="guide-tab active" role="tab" aria-selected="true" data-dtab="ics">29 IC 74xx (Ẩn tên)</button>
+              <button type="button" class="guide-tab" role="tab" aria-selected="false" data-dtab="traps">26 Bẫy &amp; Lỗi PDF</button>
+              <button type="button" class="guide-tab" role="tab" aria-selected="false" data-dtab="formulas">Bảng Công Thức</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-page-body" id="guidePageBody"></div>
+      </section>
     </main>
 
     <!-- Footer -->
@@ -330,29 +351,6 @@
       <span>Warmly Tactile UI • Hoạt động 100% Offline</span>
     </footer>
   </div>
-
-  <!-- Slide-Over Reference Drawer: 28 IC 74xx + 26 Traps + 10/10 Formulas -->
-  <div class="drawer-backdrop" id="guideBackdrop" hidden></div>
-  <aside class="glass-drawer" id="guideDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
-    <div class="drawer-header">
-      <div>
-        <h2 id="drawerTitle">Cẩm Nang 10đ: IC 74xx &amp; Bẫy Thi</h2>
-        <p class="drawer-sub">Học thuộc các IC quen thuộc KHÔNG nhắc tên trong đề thi CO1023</p>
-      </div>
-      <button type="button" class="glass-btn icon-only" id="closeGuideBtn" aria-label="Đóng ngăn kéo tra cứu">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-
-    <div class="drawer-tabs" id="drawerTabs" role="tablist">
-      <span class="segmented-thumb" id="drawerTabThumb" aria-hidden="true"></span>
-      <button type="button" class="drawer-tab active" data-dtab="ics">29 IC 74xx (Ẩn tên)</button>
-      <button type="button" class="drawer-tab" data-dtab="traps">26 Bẫy &amp; Lỗi PDF</button>
-      <button type="button" class="drawer-tab" data-dtab="formulas">Bảng Công Thức</button>
-    </div>
-
-    <div class="drawer-body" id="drawerBody"></div>
-  </aside>
 
   <!-- Confirmation Modal -->
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" hidden>
@@ -376,7 +374,7 @@
   <script src="js/data-part2.js"></script>
   <script src="js/data-part3.js"></script>
   <script src="js/data-part4.js"></script>
-  <script src="js/generator.js"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/generator.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>
