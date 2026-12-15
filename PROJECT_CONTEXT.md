@@ -25,6 +25,7 @@
 | `js/data-part3.js` | ~707 | `window.DS_QUESTIONS_P3` (IDs 100–147: Cat 5 Decoders/7447/7485/Bus, Cat 6 Flip-Flops/Sequential). |
 | `js/data-part4.js` | ~805 | `window.DS_QUESTIONS_P4` (IDs 148–200: Cat 7 Counters/Glitches, Cat 8 Shift Regs/Johnson/Blind 74xx). |
 | `scripts/validate_bank.mjs` | ~109 | Node VM test runner for static bank + SVG integrity + 500-run generator stress test. |
+| `pdfs/` | 2 PDFs | Print-ready A4 Landscape B&W open-book exam sheets: `CO1023_Dang_Bai_Va_Cach_Giai.pdf` (6 pages) & `CO1023_Cam_Nang_29_IC_74xx.pdf` (9 pages, Logic Symbols + DIP-14/16/20 pinouts + Truth Tables). |
 
 ---
 
